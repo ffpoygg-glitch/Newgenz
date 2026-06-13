@@ -157,6 +157,32 @@ UIS.InputChanged:Connect(function(i)
 	end
 end)
 
+local guiOpen = false
+local _mainTween, _hideTask
+
+toggleBtn.MouseButton1Click:Connect(function()
+	if _wasDragged then return end
+	if _mainTween then _mainTween:Cancel() end
+	if _hideTask  then task.cancel(_hideTask) end
+	guiOpen = not guiOpen
+	local targetPos = guiOpen
+		and UDim2.new(0.5,-W/2, 1,-H-8)
+		or  UDim2.new(0.5,-W/2, 1, 8)
+	main.Visible = true
+	_mainTween = TweenService:Create(main,
+		TweenInfo.new(0.28, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+		{Position = targetPos})
+	_mainTween:Play()
+	if not guiOpen then
+		_hideTask = task.delay(0.3, function()
+			if not guiOpen then main.Visible = false end
+		end)
+	end
+	TweenService:Create(toggleBtn, TweenInfo.new(0.15),
+		{BackgroundColor3 = guiOpen and C.PURPLE or C.BG_DEEP}):Play()
+	toggleBtn.Text = guiOpen and "♪" or "×"
+end)
+
 -- ══════════════════════════════════════
 -- TOP BAR — 3 TABS
 -- ══════════════════════════════════════
